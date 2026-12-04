@@ -143,15 +143,12 @@ PRWorkoutTest >> testAddExerciseEntry [
 
 	self assert: self instance allExercises isEmpty.
 	self instance addExerciseEntry: (PRExerciseEntry
-			 newOf:
-			 (PRExercise name: 'Bench Press')
+			 newOf: (PRExercise name: 'Bench Press')
 			 weight: 100
 			 times: 12).
 	self deny: self instance allExercises isEmpty.
 	self instance addExerciseEntry: (PRExerciseEntry
-			 newOf:
-			 (PRExercise
-				  name: 'Chinups')
+			 newOf: (PRExercise name: 'Chinups')
 			 weight: 10
 			 times: 22).
 	self
@@ -189,15 +186,18 @@ PRWorkoutTest >> testColumnNames [
 
 { #category : #tests }
 PRWorkoutTest >> testExercisesBasedOnRecommendationsWithDateDo [
+
 	| count |
 	count := 0.
 	self doChinupsOnFirstDayAndSquatsOnSecondAndReturnChinupExercise.
-	self instance exercisesBasedOnRecommendationsWithDateDo: [ :e :d | count := count + 1 ].
-	self assert: count = 4.
+	self instance exercisesBasedOnRecommendationsWithDateDo: [ :e :d |
+		count := count + 1 ].
+	self assert: count equals: 4.
 	count := 0.
 	self instance addExerciseEntry: self instance nextExerciseEntry.
-	self instance exercisesBasedOnRecommendationsWithDateDo: [ :e :d | count := count + 1 ].
-	self assert: count = 5
+	self instance exercisesBasedOnRecommendationsWithDateDo: [ :e :d |
+		count := count + 1 ].
+	self assert: count equals: 5
 ]
 
 { #category : #tests }
@@ -207,16 +207,14 @@ PRWorkoutTest >> testExercisesWithDateDo [
 	workout := PRWorkout new.
 	count := 0.
 	workout exercisesWithDateDo: [ :e :d | count := count + 1 ].
-	self assert: count = 0.
+	self assert: count equals: 0.
 	workout addExerciseEntry: (PRExerciseEntry
-			 newOf: (PRExercise
-					  name: 'Bench Press'
-					  weightUnits: 'kg')
+			 newOf: (PRExercise name: 'Bench Press' weightUnits: 'kg')
 			 weight: 200.5
 			 times: 12).
 	count := 0.
 	workout exercisesWithDateDo: [ :e :d | count := count + 1 ].
-	self assert: count = 1
+	self assert: count equals: 1
 ]
 
 { #category : #tests }
@@ -239,23 +237,23 @@ PRWorkoutTest >> testMergeWorkoutsOneDay [
 		| workout |
 		workout := PRWorkout new.
 		workout addExerciseEntry: (PRExerciseEntry
-				 newOf: (PRExercise
-						  name: 'Chinups')
+				 newOf: (PRExercise name: 'Chinups')
 				 weight: (1 to: index + 3) atRandom
 				 times: (2 * index to: 3 * index) atRandom).
 		self instance addWorkout: workout ].
 	self instance mergeWorkouts.
-	self assert: self instance workouts size = 1
+	self assert: self instance workouts size equals: 1
 ]
 
 { #category : #tests }
 PRWorkoutTest >> testMergeWorkoutsTwoDays [
+
 	self doChinupsOnFirstDayAndSquatsOnSecondAndReturnChinupExercise.
 	self instance mergeWorkouts.
-	self assert: self instance workouts size = 2.
+	self assert: self instance workouts size equals: 2.
 	self instance workouts first date: self instance workouts second date.
 	self instance mergeWorkouts.
-	self assert: self instance workouts size = 1
+	self assert: self instance workouts size equals: 1
 ]
 
 { #category : #tests }
@@ -346,22 +344,22 @@ PRWorkoutTest >> testNextExerciseEntryEmpty [
 
 { #category : #tests }
 PRWorkoutTest >> testNextExerciseEntryInWorkout [
+
 	| exerciseEntry |
-	self
-		addWorkoutsBasedOnString:
-			'
+	self addWorkoutsBasedOnString: '
 | 2016-Jan-7   |Back Squats|300lb|10
 |              |Back Squats|301lb|9
 | 2016-Jan-3   |Chinups    |25lb |15
 |              |Chinups    |30lb |13
 '.
-	self instance
-		addWorkout: (PRWorkout new addExerciseEntry: (exerciseEntry := self instance defaultExerciseEntry)).
+	self instance addWorkout: (PRWorkout new addExerciseEntry:
+			 (exerciseEntry := self instance defaultExerciseEntry)).
 	self
-		assert: self instance nextExerciseEntry exercise = exerciseEntry exercise;
+		assert:
+			self instance nextExerciseEntry exercise equals: exerciseEntry exercise;
 		deny:
-			(self instance nextExerciseEntry reps = exerciseEntry reps
-				and: [ self instance nextExerciseEntry weight = exerciseEntry weight ])
+			(self instance nextExerciseEntry reps = exerciseEntry reps and: [
+					 self instance nextExerciseEntry weight = exerciseEntry weight ])
 ]
 
 { #category : #tests }
