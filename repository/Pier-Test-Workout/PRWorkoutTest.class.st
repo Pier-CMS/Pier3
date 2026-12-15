@@ -154,7 +154,7 @@ PRWorkoutTest >> testAddExerciseEntry [
 	self
 		assert: self instance workouts size = 1
 		description: 'Should insert to the same workout.';
-		assert: self instance workouts anyOne exercises size = 2
+		assert: self instance workouts anyOne exercises size equals: 2
 ]
 
 { #category : #tests }
@@ -335,11 +335,14 @@ PRWorkoutTest >> testMidworkoutSwitchToNext [
 
 { #category : #tests }
 PRWorkoutTest >> testNextExerciseEntryEmpty [
+
 	| exerciseEntry |
 	self deny: self instance nextExerciseEntry isNil.
-	self instance
-		addWorkout: (PRWorkout new addExerciseEntry: (exerciseEntry := self instance defaultExerciseEntry)).
-	self assert: self instance nextExerciseEntry exercise = exerciseEntry exercise
+	self instance addWorkout: (PRWorkout new addExerciseEntry:
+			 (exerciseEntry := self instance defaultExerciseEntry)).
+	self
+		assert: self instance nextExerciseEntry exercise
+		equals: exerciseEntry exercise
 ]
 
 { #category : #tests }
@@ -418,15 +421,17 @@ PRWorkoutTest >> testNextExerciseEntryThreeDays [
 
 { #category : #tests }
 PRWorkoutTest >> testNextExerciseEntryTwoDays [
+
 	| exercise |
-	exercise := self doChinupsOnFirstDayAndSquatsOnSecondAndReturnChinupExercise.
+	exercise := self
+		            doChinupsOnFirstDayAndSquatsOnSecondAndReturnChinupExercise.
 	self
 		assert: self instance furthestReasonableExerciseEntry exercise
-		= exercise;
+		equals: exercise;
 		assert: self instance nextExerciseEntry exercise = exercise
 		description: 'Should be chinups since that was the longest ago'.
 	self instance addExerciseEntry: self instance nextExerciseEntry.
-	self assert: self instance nextExerciseEntry weight = 30
+	self assert: self instance nextExerciseEntry weight equals: 30
 ]
 
 { #category : #tests }
@@ -455,14 +460,12 @@ PRWorkoutTest >> testNumberOfSets [
 
 	| workout |
 	workout := PRWorkout new.
-	self assert: workout numberOfSets = 0.
+	self assert: workout numberOfSets equals: 0.
 	workout addExerciseEntry: (PRExerciseEntry
-			 newOf: (PRExercise
-					  name: 'Bench Press'
-					  weightUnits: 'kg')
+			 newOf: (PRExercise name: 'Bench Press' weightUnits: 'kg')
 			 weight: 200.5
 			 times: 12).
-	self assert: workout numberOfSets = 1
+	self assert: workout numberOfSets equals: 1
 ]
 
 { #category : #tests }
@@ -490,30 +493,31 @@ PRWorkoutTest >> testRecommendedWorkoutFromYesterday [
 
 { #category : #tests }
 PRWorkoutTest >> testRemoveExerciseEntry [
+
 	| exerciseEntry |
 	self deny: self instance nextExerciseEntry isNil.
-	self instance
-		addWorkout: (PRWorkout new addExerciseEntry: (exerciseEntry := self instance defaultExerciseEntry)).
-	self assert: self instance nextExerciseEntry exercise = exerciseEntry exercise.
+	self instance addWorkout: (PRWorkout new addExerciseEntry:
+			 (exerciseEntry := self instance defaultExerciseEntry)).
+	self
+		assert: self instance nextExerciseEntry exercise
+		equals: exerciseEntry exercise.
 	self instance removeExerciseEntry: exerciseEntry.
 	self assert: self instance workouts isEmpty
 ]
 
 { #category : #tests }
 PRWorkoutTest >> testTimeChangeRecomendation [
-	"This relies on time, don't work after 11pm."
 
-	Time now < (Time midnight addSeconds: 23 hours asSeconds) ifTrue: [
-		self assert: self instance isNewRecomendation.
-		self instance timeZoneDifference: 48 hours.
-		self instance addExerciseEntry: (PRExerciseEntry
-				 newOf: (PRExercise
-						  name: 'Bench Press'
-						  weightUnits: 'kg')
-				 weight: 100.5
-				 times: 12).
-		self instance nextExerciseEntry.
-		self deny: self instance isNewRecomendation ]
+	Time now < (Time midnight addSeconds: 23 hours asSeconds) ifFalse: [
+		^ self ].
+	self assert: self instance isNewRecomendation.
+	self instance timeZoneDifference: 48 hours.
+	self instance addExerciseEntry: (PRExerciseEntry
+			 newOf: (PRExercise name: 'Bench Press' weightUnits: 'kg')
+			 weight: 100.5
+			 times: 12).
+	self instance nextExerciseEntry.
+	self deny: self instance isNewRecomendation
 ]
 
 { #category : #tests }
